@@ -1,114 +1,84 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
-import InputError from '@/components/InputError.vue';
-import PasswordInput from '@/components/PasswordInput.vue';
-import TextLink from '@/components/TextLink.vue';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
+import { Form, Head, Link } from '@inertiajs/vue3';
+import BaseButton from '@/components/base/BaseButton.vue';
+import TextField from '@/components/base/TextField.vue';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
 
-defineProps<{
-    passwordRules: string;
-}>();
-
-defineOptions({
-    layout: {
-        title: 'Create an account',
-        description: 'Enter your details below to create your account',
-    },
-});
+defineProps<{ strongPasswords: boolean }>();
 </script>
 
 <template>
-    <Head title="Register" />
+    <Head title="Create account" />
 
-    <Form
-        v-bind="store.form()"
-        :reset-on-success="['password', 'password_confirmation']"
-        v-slot="{ errors, processing }"
-        class="flex flex-col gap-6"
-    >
-        <div class="grid gap-6">
-            <div class="grid gap-2">
-                <Label for="name">Name</Label>
-                <Input
-                    id="name"
-                    type="text"
-                    required
-                    v-focus
-                    :tabindex="1"
-                    autocomplete="name"
-                    name="name"
-                    placeholder="Full name"
-                />
-                <InputError :message="errors.name" />
-            </div>
+    <div class="grid gap-6">
+        <div class="grid gap-1 text-center">
+            <h1 class="text-xl font-semibold">Create your account</h1>
+            <p class="text-sm text-ink-muted">
+                Then buy demo credits and start generating. No real payment is
+                taken.
+            </p>
+        </div>
 
-            <div class="grid gap-2">
-                <Label for="email">Email address</Label>
-                <Input
-                    id="email"
-                    type="email"
-                    required
-                    :tabindex="2"
-                    autocomplete="email"
-                    name="email"
-                    placeholder="email@example.com"
-                />
-                <InputError :message="errors.email" />
-            </div>
-
-            <div class="grid gap-2">
-                <Label for="password">Password</Label>
-                <PasswordInput
-                    id="password"
-                    required
-                    :tabindex="3"
-                    autocomplete="new-password"
-                    name="password"
-                    placeholder="Password"
-                    :passwordrules="passwordRules"
-                />
-                <InputError :message="errors.password" />
-            </div>
-
-            <div class="grid gap-2">
-                <Label for="password_confirmation">Confirm password</Label>
-                <PasswordInput
-                    id="password_confirmation"
-                    required
-                    :tabindex="4"
-                    autocomplete="new-password"
-                    name="password_confirmation"
-                    placeholder="Confirm password"
-                    :passwordrules="passwordRules"
-                />
-                <InputError :message="errors.password_confirmation" />
-            </div>
-
-            <Button
+        <Form
+            v-bind="store.form()"
+            :reset-on-success="['password', 'password_confirmation']"
+            class="grid gap-4"
+            v-slot="{ errors, processing }"
+        >
+            <TextField
+                label="Name"
+                name="name"
+                autocomplete="name"
+                required
+                autofocus
+                :error="errors.name"
+            />
+            <TextField
+                label="Email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                required
+                :error="errors.email"
+            />
+            <TextField
+                label="Password"
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                required
+                :hint="
+                    strongPasswords
+                        ? 'At least 12 characters with upper and lower case, a number and a symbol.'
+                        : undefined
+                "
+                :error="errors.password"
+            />
+            <TextField
+                label="Confirm password"
+                name="password_confirmation"
+                type="password"
+                autocomplete="new-password"
+                required
+                :error="errors.password_confirmation"
+            />
+            <BaseButton
                 type="submit"
-                class="mt-2 w-full"
-                tabindex="5"
-                :disabled="processing"
-                data-test="register-user-button"
+                :loading="processing"
+                class="w-full"
+                data-test="register-button"
+                >Create account</BaseButton
             >
-                <Spinner v-if="processing" />
-                Create account
-            </Button>
-        </div>
+        </Form>
 
-        <div class="text-center text-sm text-muted-foreground">
+        <p class="text-center text-sm text-ink-muted">
             Already have an account?
-            <TextLink
+            <Link
                 :href="login()"
-                class="underline underline-offset-4"
-                :tabindex="6"
-                >Log in</TextLink
+                class="font-medium text-ink underline-offset-4 hover:underline"
+                >Log in</Link
             >
-        </div>
-    </Form>
+        </p>
+    </div>
 </template>

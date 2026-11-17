@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+
+php_files=$(git diff --cached --name-only --diff-filter=ACM -- '*.php')
+app_php_files=$(git diff --cached --name-only --diff-filter=ACM -- 'app/*.php' 'routes/*.php' 'database/*.php' 'config/*.php')
+js_files=$(git diff --cached --name-only --diff-filter=ACM -- 'resources/*.ts' 'resources/*.vue')
+
+if [ -n "$php_files" ]; then
+    echo "pre-commit: pint"
+    vendor/bin/pint --quiet $php_files
+    git add $php_files
+fi
+
+if [ -n "$app_php_files" ]; then
+    echo "pre-commit: larastan"
+    vendor/bin/phpstan analyse --no-progress --memory-limit=1G $app_php_files
+fi
+
+if [ -n "$js_files" ]; then
+    echo "pre-commit: vite-plus check (lint + format)"
+    npx vp check --fix
+    git add $js_files
+    echo "pre-commit: vue-tsc"
+    npm run --silent types:check
+fi

@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+subject=$(head -n1 "$1")
+
+case "$subject" in
+    Merge\ *|Revert\ *|fixup!\ *|squash!\ *) exit 0 ;;
+esac
+
+if ! printf '%s' "$subject" | grep -Eq '^(build|ci|chore|docs|feat|fix|perf|refactor|style|test)(\([a-z0-9_-]+\))?!?: .{1,72}$'; then
+    echo "commit-msg: subject must follow Conventional Commits, max 72 chars after the type." >&2
+    echo "  e.g. feat(billing): hold max charge on submit" >&2
+    exit 1
+fi
