@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureMember;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
@@ -21,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Behind a TLS-terminating edge proxy: trust its X-Forwarded-* headers for scheme and client IP.
         $middleware->trustProxies(at: '*');
+
+        $middleware->alias(['member' => EnsureMember::class]);
 
         $middleware->append(SecurityHeaders::class);
 

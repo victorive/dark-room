@@ -11,16 +11,19 @@ import { edit as settings } from '@/routes/profile';
 const page = usePage();
 const menuOpen = ref(false);
 
-const links = computed(() => [
-    { label: 'Studio', href: dashboard().url },
-    { label: 'Billing', href: billing().url },
-    ...(page.props.auth.isAdmin
+const isAdmin = computed(() => page.props.auth.isAdmin);
+
+const links = computed(() =>
+    isAdmin.value
         ? [
               { label: 'Report', href: report().url },
               { label: 'Operations', href: operations().url },
           ]
-        : []),
-]);
+        : [
+              { label: 'Studio', href: dashboard().url },
+              { label: 'Billing', href: billing().url },
+          ],
+);
 
 function isActive(href: string): boolean {
     const path = page.url.split('?')[0];
@@ -70,6 +73,7 @@ watch(
 
                 <div class="ml-auto flex items-center gap-2">
                     <Link
+                        v-if="!isAdmin"
                         :href="billing()"
                         class="rounded-full border border-line bg-surface px-3 py-1 text-sm money"
                         title="Available credit (held amounts excluded)"

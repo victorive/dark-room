@@ -22,10 +22,10 @@ class DatabaseSeeder extends Seeder
     /**
      * Credits use fixed idempotency keys, so a restart can never credit twice.
      *
-     * @var list<array{name: string, email: string, role: UserRole, credit: string}>
+     * @var list<array{name: string, email: string, role: UserRole, credit: ?string}>
      */
     private const array ACCOUNTS = [
-        ['name' => 'Admin', 'email' => 'admin@darkroom.com', 'role' => UserRole::Admin, 'credit' => 'seed:admin-credit'],
+        ['name' => 'Admin', 'email' => 'admin@darkroom.com', 'role' => UserRole::Admin, 'credit' => null],
         ['name' => 'User', 'email' => 'user@darkroom.com', 'role' => UserRole::Member, 'credit' => 'seed:user-credit'],
     ];
 
@@ -48,7 +48,9 @@ class DatabaseSeeder extends Seeder
                 $user->forceFill(['role' => $account['role']])->save();
             }
 
-            $ledger->topUp($user, Money::ofCents(2000), $account['credit']);
+            if ($account['credit'] !== null) {
+                $ledger->topUp($user, Money::ofCents(2000), $account['credit']);
+            }
         }
     }
 

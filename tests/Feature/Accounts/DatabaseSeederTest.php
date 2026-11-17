@@ -32,9 +32,10 @@ final class DatabaseSeederTest extends TestCase
         $this->assertTrue(Hash::check('password', $admin->password));
         $this->assertTrue(Hash::check('password', $user->password));
 
-        $this->assertSame('20.000000000000', $admin->refresh()->balance->toUsdString());
+        $this->assertSame('0.000000000000', $admin->refresh()->balance->toUsdString());
         $this->assertSame('20.000000000000', $user->refresh()->balance->toUsdString());
-        $this->assertSame(2, LedgerEntry::query()->where('type', LedgerEntryType::TopUp)->count());
+        $this->assertSame(0, LedgerEntry::query()->whereBelongsTo($admin)->count());
+        $this->assertSame(1, LedgerEntry::query()->where('type', LedgerEntryType::TopUp)->count());
     }
 
     public function test_an_existing_password_and_role_are_never_overwritten(): void
@@ -49,7 +50,7 @@ final class DatabaseSeederTest extends TestCase
         $this->assertSame(2, User::query()->count());
         $this->assertSame(UserRole::Member, $admin->refresh()->role);
         $this->assertTrue(Hash::check('Changed-Passw0rd!', $admin->password));
-        $this->assertSame(2, LedgerEntry::query()->where('type', LedgerEntryType::TopUp)->count());
+        $this->assertSame(1, LedgerEntry::query()->where('type', LedgerEntryType::TopUp)->count());
     }
 
     public function test_production_without_a_seed_password_creates_nothing(): void

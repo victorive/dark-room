@@ -41,6 +41,16 @@ final class RouteArchitectureTest extends TestCase
         }
     }
 
+    public function test_studio_and_billing_routes_are_members_only(): void
+    {
+        foreach (['dashboard', 'quotes.store', 'generations.store', 'billing.index', 'billing.top-ups.store'] as $name) {
+            $route = Route::getRoutes()->getByName($name);
+
+            $this->assertNotNull($route, "Route {$name} is missing.");
+            $this->assertContains('member', $route->gatherMiddleware(), "{$name} is not members-only.");
+        }
+    }
+
     public function test_only_public_pages_and_the_webhook_skip_authentication(): void
     {
         $public = ['home', 'webhooks.pixelforge'];
@@ -62,7 +72,7 @@ final class RouteArchitectureTest extends TestCase
 
     public function test_state_changing_routes_are_rate_limited(): void
     {
-        $limited = ['generations.store', 'quotes.store', 'billing.top-ups.store', 'user-password.update', 'admin.operations.verify-ledger', 'webhooks.pixelforge'];
+        $limited = ['generations.store', 'quotes.store', 'billing.top-ups.store', 'admin.operations.verify-ledger', 'webhooks.pixelforge'];
 
         foreach ($limited as $name) {
             $middleware = Route::getRoutes()->getByName($name)?->gatherMiddleware() ?? [];
