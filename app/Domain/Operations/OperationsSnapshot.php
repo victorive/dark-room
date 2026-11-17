@@ -18,7 +18,7 @@ final readonly class OperationsSnapshot
 
     private const int HEARTBEAT_STALE_SECONDS = 180;
 
-    public function __construct(private Cache $cache) {}
+    public function __construct(private Cache $cache, private WebhookRejections $rejections) {}
 
     /**
      * @return array<string, mixed>
@@ -63,6 +63,7 @@ final readonly class OperationsSnapshot
             ],
             'webhooks_24h' => [
                 'events' => (clone $deliveries)->count(),
+                'rejected' => $this->rejections->last24Hours(),
                 'duplicate_deliveries' => (int) (clone $deliveries)->sum($deliveries->raw('delivery_count - 1')),
             ],
             'recent_events' => WebhookEvent::query()

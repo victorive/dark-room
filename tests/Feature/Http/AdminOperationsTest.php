@@ -55,6 +55,7 @@ final class AdminOperationsTest extends TestCase
                 ->has('snapshot.in_flight', 2)
                 ->where('snapshot.stuck_count', 1)
                 ->where('snapshot.webhooks_24h.events', 1)
+                ->where('snapshot.webhooks_24h.rejected', 0)
                 ->where('snapshot.webhooks_24h.duplicate_deliveries', 2)
                 ->where('snapshot.recent_events.0.deliveries', 3)
                 ->where('snapshot.reconciler.stale', false));

@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Webhooks;
 
 use App\Domain\Generations\Exceptions\GenerationFailure;
 use App\Domain\Generations\WebhookProcessor;
+use App\Domain\Operations\WebhookRejections;
 use App\Integrations\Pixelforge\PixelforgeException;
 use App\Integrations\Pixelforge\WebhookSignature;
 use Illuminate\Http\JsonResponse;
@@ -14,7 +15,7 @@ use Psr\Log\LoggerInterface;
 
 final class PixelforgeWebhookController
 {
-    public function __invoke(Request $request, WebhookSignature $signature, WebhookProcessor $processor, LoggerInterface $log): JsonResponse
+    public function __invoke(Request $request, WebhookSignature $signature, WebhookProcessor $processor, WebhookRejections $rejections, LoggerInterface $log): JsonResponse
     {
         // Verify against the raw bytes, before any JSON decoding.
         $rawBody = $request->getContent();
@@ -26,6 +27,7 @@ final class PixelforgeWebhookController
         ];
 
         if (! $signature->verify($rawBody, $request->header('Pixelforge-Signature'), now()->getTimestamp())) {
+            $rejections->record();
             $log->warning('Pixelforge webhook rejected: invalid signature.', $context);
 
             return response()->json(['error' => 'invalid_signature'], 400);
@@ -34,6 +36,7 @@ final class PixelforgeWebhookController
         try {
             $outcome = $processor->process($rawBody);
         } catch (GenerationFailure|PixelforgeException $e) {
+            $rejections->record();
             report($e);
 
             return response()->json(['error' => 'malformed_event'], 400);

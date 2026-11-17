@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Generations;
 
 use App\Domain\Generations\GenerationStatus;
+use App\Domain\Operations\WebhookRejections;
 use App\Models\Generation;
 use App\Models\User;
 use App\Models\WebhookEvent;
@@ -155,6 +156,15 @@ final class WebhookTest extends TestCase
 
         $this->assertSame(0, WebhookEvent::query()->count());
         $this->assertSame(GenerationStatus::Queued, $this->generation->refresh()->status);
+        $this->assertSame(1, app(WebhookRejections::class)->last24Hours());
+    }
+
+    public function test_accepted_deliveries_do_not_count_as_rejections(): void
+    {
+        $event = $this->event('generation.succeeded', $this->snapshotOf($this->generation, 'succeeded'));
+        $this->deliver($event, $this->signature(json_encode($event, JSON_THROW_ON_ERROR)))->assertOk();
+
+        $this->assertSame(0, app(WebhookRejections::class)->last24Hours());
     }
 
     public function test_missing_signature_header_is_rejected(): void

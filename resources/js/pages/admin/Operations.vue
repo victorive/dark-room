@@ -18,7 +18,11 @@ type Snapshot = {
     }[];
     stuck_count: number;
     outcomes_24h: { succeeded: number; failed: number; rejected: number };
-    webhooks_24h: { events: number; duplicate_deliveries: number };
+    webhooks_24h: {
+        events: number;
+        rejected: number;
+        duplicate_deliveries: number;
+    };
     recent_events: {
         id: string;
         type: string;
@@ -85,7 +89,11 @@ function duration(seconds: number): string {
             </StatTile>
             <StatTile
                 label="Webhooks, 24h"
-                hint="Duplicate deliveries are counted, never applied twice"
+                :hint="
+                    snapshot.webhooks_24h.rejected > 0
+                        ? `${snapshot.webhooks_24h.rejected} rejected: check the signing secret`
+                        : 'Duplicate deliveries are counted, never applied twice'
+                "
             >
                 {{ snapshot.webhooks_24h.events }}
                 <span class="text-sm font-normal text-ink-muted"
