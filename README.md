@@ -34,25 +34,28 @@ docker compose up -d --build
 
 The first build takes a few minutes. Then open:
 
-| What                                                          | URL                                                  |
-| ------------------------------------------------------------- | ---------------------------------------------------- |
-| App                                                           | http://localhost:8000 (or `APP_PORT`)                |
-| Mailpit (catches all outgoing email, such as password resets) | http://localhost:8025 (or `FORWARD_MAILPIT_UI_PORT`) |
+Then open http://localhost:8000 (set `APP_PORT` in `.env` to change it).
 
-If a port is already taken, change `APP_PORT`, `FORWARD_DB_PORT`, `FORWARD_MAIL_PORT` or
-`FORWARD_MAILPIT_UI_PORT` in `.env`, then run `docker compose up -d`.
+If another program already uses a port, change `APP_PORT` or `FORWARD_DB_PORT` in `.env`, then run
+`docker compose up -d`.
 
-**Accounts.** On every start the seeder creates these accounts, if they are missing, each with $20 of demo credit:
+**Accounts.** On every start the seeder creates these accounts if they are missing:
 
-| Account | Email                | Password   | Role                                                      |
-| ------- | -------------------- | ---------- | --------------------------------------------------------- |
-| Admin   | `admin@darkroom.com` | `password` | admin, so it sees the **Report** and **Operations** pages |
-| User    | `user@darkroom.com`  | `password` | regular member                                            |
+| Account | Email                | Password   | Role                                                     |
+| ------- | -------------------- | ---------- | -------------------------------------------------------- |
+| Admin   | `admin@darkroom.com` | `password` | operator: **Report** and **Operations** only             |
+| User    | `user@darkroom.com`  | `password` | member: **Studio** and **Billing**, with $20 demo credit |
 
-The seeder never overwrites an existing password or role, so a promotion (`php artisan users:role`) or a changed
-password survives restarts. In production it only runs with `SEED_PASSWORD` set to a password that meets the production
-rules; without it, nothing is created. These addresses are on the real `darkroom.com` domain: mail is off by default,
-but use a reserved domain if you enable a mailer. Register your own account to see the app as a new user too.
+The seeder never overwrites an existing password or role, so a promotion (`php artisan users:role`) survives restarts.
+In production it only runs with `SEED_PASSWORD` set to a password that meets the production rules; without it, nothing is
+created. Register your own account to see the app as a new member too; registration always creates a member.
+
+An admin is an operator, not a customer: it has no balance and cannot generate images or buy credits, so the report only
+contains what members were charged.
+
+Settings only edits your profile. Password changes, recovery and account deletion do not exist on purpose: there is no
+mail provider, and the deployed demo must not be able to delete the two seeded accounts. An operator changes passwords
+or roles with a command (`php artisan users:role`).
 
 Tip: to stay logged in when the container restarts, put an `APP_KEY` in `.env`
 (`docker compose run --rm dev php artisan key:generate --show` prints one).
