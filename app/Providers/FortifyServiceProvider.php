@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
-use App\Actions\Fortify\ResetUserPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Cache\RateLimiting\Unlimited;
 use Illuminate\Http\Request;
@@ -26,25 +25,12 @@ class FortifyServiceProvider extends ServiceProvider
 
     private function configureActions(): void
     {
-        Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
     }
 
     private function configureViews(): void
     {
-        Fortify::loginView(fn (Request $request) => Inertia::render('auth/Login', [
-            'canResetPassword' => $this->canSendEmail(),
-            'status' => $request->session()->get('status'),
-        ]));
-
-        Fortify::resetPasswordView(fn (Request $request) => Inertia::render('auth/ResetPassword', [
-            'email' => $request->email,
-            'token' => $request->route('token'),
-        ]));
-
-        Fortify::requestPasswordResetLinkView(fn (Request $request) => Inertia::render('auth/ForgotPassword', [
-            'status' => $request->session()->get('status'),
-        ]));
+        Fortify::loginView(fn () => Inertia::render('auth/Login'));
 
         Fortify::registerView(fn () => Inertia::render('auth/Register', [
             'strongPasswords' => app()->isProduction(),
@@ -53,23 +39,18 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::confirmPasswordView(fn () => Inertia::render('auth/ConfirmPassword'));
     }
 
-    private function canSendEmail(): bool
-    {
-        return ! in_array(config('mail.default'), ['log', 'array'], true);
-    }
-
     private function configureRateLimiting(): void
     {
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
-            return Limit::perMinute(5)->by($throttleKey);
+            return Limit::perMinute(20)->by($throttleKey);
         });
 
-        // Registration, password reset and the other Fortify POSTs had no limit at all.
+        // Registration and the other Fortify POSTs had no limit at all.
         // Screens stay unlimited: the limiter only counts state-changing requests.
         RateLimiter::for('auth-posts', fn (Request $request): Limit|Unlimited => $request->isMethod('POST')
-            ? Limit::perMinute(10)->by($request->ip())
+            ? Limit::perMinute(30)->by($request->ip())
             : Limit::none());
     }
 }

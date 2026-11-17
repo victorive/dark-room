@@ -15,8 +15,6 @@ services:
             DB_PORT: 5432
             REDIS_HOST: redis
             REDIS_PASSWORD: ${REDIS_PASSWORD:-secret}
-            MAIL_HOST: mailpit
-            MAIL_PORT: 1025
             PORT: 8080
         ports:
             - '127.0.0.1:${APP_PORT:-8000}:8080'
@@ -73,13 +71,6 @@ services:
             interval: 5s
             timeout: 3s
             retries: 10
-        restart: unless-stopped
-
-    mailpit:
-        image: axllent/mailpit:v1.34.0
-        ports:
-            - '127.0.0.1:${FORWARD_MAIL_PORT:-1025}:1025'
-            - '127.0.0.1:${FORWARD_MAILPIT_UI_PORT:-8025}:8025'
         restart: unless-stopped
 
     dev:

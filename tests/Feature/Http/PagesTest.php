@@ -18,13 +18,14 @@ final class PagesTest extends TestCase
         $this->get(route('home'))->assertOk()->assertInertia(fn (AssertableInertia $page) => $page->component('Landing'));
     }
 
-    public function test_forgot_password_is_offered_only_when_a_real_mailer_is_configured(): void
+    public function test_password_recovery_does_not_exist(): void
     {
-        config(['mail.default' => 'log']);
-        $this->get(route('login'))->assertInertia(fn (AssertableInertia $page) => $page->where('canResetPassword', false));
+        $this->get('/forgot-password')->assertNotFound();
+        $this->post('/forgot-password', ['email' => 'user@darkroom.test'])->assertNotFound();
+        $this->get('/reset-password/token')->assertNotFound();
+        $this->post('/reset-password')->assertNotFound();
 
-        config(['mail.default' => 'smtp']);
-        $this->get(route('login'))->assertInertia(fn (AssertableInertia $page) => $page->where('canResetPassword', true));
+        $this->get(route('login'))->assertOk()->assertDontSee('Forgot password');
     }
 
     public function test_settings_page_renders(): void
@@ -39,7 +40,7 @@ final class PagesTest extends TestCase
     {
         $admin = User::factory()->admin()->create();
 
-        $this->actingAs($admin)->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page->where('auth.isAdmin', true));
+        $this->actingAs($admin)->get(route('admin.report'))->assertInertia(fn (AssertableInertia $page) => $page->where('auth.isAdmin', true));
         $this->actingAs(User::factory()->create())->get(route('dashboard'))->assertInertia(fn (AssertableInertia $page) => $page->where('auth.isAdmin', false));
     }
 }

@@ -20,7 +20,7 @@ final class AuthRateLimitTest extends TestCase
             'password_confirmation' => 'short',
         ];
 
-        for ($attempt = 0; $attempt < 10; $attempt++) {
+        for ($attempt = 0; $attempt < 30; $attempt++) {
             $this->post(route('register.store'), $payload)->assertSessionHasErrors();
         }
 

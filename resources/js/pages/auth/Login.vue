@@ -4,9 +4,6 @@ import BaseButton from '@/components/base/BaseButton.vue';
 import TextField from '@/components/base/TextField.vue';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
-import { request } from '@/routes/password';
-
-defineProps<{ canResetPassword: boolean; status?: string }>();
 </script>
 
 <template>
@@ -17,13 +14,6 @@ defineProps<{ canResetPassword: boolean; status?: string }>();
             <h1 class="text-xl font-semibold">Welcome back</h1>
             <p class="text-sm text-ink-muted">Log in to generate images.</p>
         </div>
-
-        <p
-            v-if="status"
-            class="rounded-(--radius-control) bg-success-soft p-3 text-sm text-success"
-        >
-            {{ status }}
-        </p>
 
         <Form
             v-bind="store.form()"
@@ -49,22 +39,14 @@ defineProps<{ canResetPassword: boolean; status?: string }>();
                 :error="errors.password"
             />
 
-            <div class="flex items-center justify-between text-sm">
-                <label class="inline-flex items-center gap-2">
-                    <input
-                        type="checkbox"
-                        name="remember"
-                        class="size-4 accent-(--accent)"
-                    />
-                    Remember me
-                </label>
-                <Link
-                    v-if="canResetPassword"
-                    :href="request()"
-                    class="text-ink-muted underline-offset-4 hover:underline"
-                    >Forgot password?</Link
-                >
-            </div>
+            <label class="inline-flex items-center gap-2 text-sm">
+                <input
+                    type="checkbox"
+                    name="remember"
+                    class="size-4 accent-(--accent)"
+                />
+                Remember me
+            </label>
 
             <BaseButton
                 type="submit"
